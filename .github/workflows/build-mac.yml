@@ -41,7 +41,7 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
-          pytest -v
+          python3 -m pytest -v
 
       - name: Build ApakaLegalBulkMessenger.dmg (Apple Silicon)
         run: |
@@ -81,7 +81,7 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
-          pytest -v
+          python3 -m pytest -v
 
       - name: Build ApakaLegalBulkMessenger.dmg (Intel)
         run: |
