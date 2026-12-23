@@ -1,0 +1,97 @@
+name: Build macOS DMG (Apaka Legal Bulk Messenger)
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_intel:
+        description: "Also build Intel Mac (x86_64) DMG?"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build-macos-arm64:
+    name: Build Apple Silicon (M1/M2/M3/M4) DMG
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install "pytest==8.3.5"
+
+      - name: Run automated tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          pytest -v
+
+      - name: Build ApakaLegalBulkMessenger.dmg (Apple Silicon)
+        run: |
+          chmod +x scripts/build_mac.sh
+          ./scripts/build_mac.sh
+
+      - name: Upload Apple Silicon DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ApakaLegalBulkMessenger-macOS-arm64
+          path: dist/ApakaLegalBulkMessenger-macOS-*.dmg
+          if-no-files-found: error
+          retention-days: 30
+
+  build-macos-intel:
+    name: Build Intel Mac (x86_64) DMG
+    runs-on: macos-15-intel
+    if: github.event.inputs.build_intel == 'true'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install "pytest==8.3.5"
+
+      - name: Run automated tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          pytest -v
+
+      - name: Build ApakaLegalBulkMessenger.dmg (Intel)
+        run: |
+          chmod +x scripts/build_mac.sh
+          ./scripts/build_mac.sh
+
+      - name: Upload Intel DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ApakaLegalBulkMessenger-macOS-x86_64
+          path: dist/ApakaLegalBulkMessenger-macOS-*.dmg
+          if-no-files-found: error
+          retention-days: 30
